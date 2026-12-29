@@ -6,6 +6,7 @@ const SimpleMenu = @import("SimpleMenu.zig");
 const std = @import("std");
 const Game = @This();
 const NumberButtons = @import("NumberButtons.zig");
+const PuzzleGenerator = @import("PuzzleGenerator.zig");
 
 const Scene = @import("Scene.zig").Scene;
 
@@ -29,7 +30,7 @@ const instructions =
 
 // const test_puzzle: *const [81:0]u8 = "050703060007000800000816000000030000005000100730040086906000204840572093000409000";
 //const test_puzzle: *const [81:0]u8 = "679518243543729618821634957794352186358461729216897534485276391962183475137945862";
-const test_puzzle: *const [81:0]u8 = "000000000000729618000634957794352186358461729216897534485276391962183475137945862";
+// const test_puzzle: *const [81:0]u8 = "000000000000729618000634957794352186358461729216897534485276391962183475137945862";
 // const test_puzzle: *const [81:0]u8 = "009518243543729618821634957794352186358461729216897534485276391962183475137945862";
 
 const UiScreen = enum { PAUSE, WIN };
@@ -41,18 +42,13 @@ pub fn init(alloc: *const std.mem.Allocator, screenWidth: i32, screenHeight: i32
     errdefer alloc.destroy(out);
 
     out.* = Game{
-        .grid = PuzzleGrid.init(test_puzzle),
+        .grid = PuzzleGrid{},
         .renderer = try PuzzleRenderer.init(
             @divFloor(screenWidth - gridSize, 2),
             @divFloor(screenHeight - gridSize, 2) - 32,
             gridSize,
         ),
         .num_buttons = try NumberButtons.init(@divTrunc(screenWidth - 9 * 40, 2), screenHeight - 64, 40),
-        // .num_buttons = .{
-        //     .btn_size = 40,
-        //     .xPosition = @divTrunc(screenWidth - 9 * 40, 2),
-        //     .yPosition = screenHeight - 64,
-        // },
         .pauseMenu = try SimpleMenu.init(alloc, 3),
         .winMenu = try SimpleMenu.init(alloc, 2),
         .alloc = alloc,
@@ -91,6 +87,8 @@ pub fn init(alloc: *const std.mem.Allocator, screenWidth: i32, screenHeight: i32
 
     out.pauseMenu.position = .{ .x = @divFloor(screenWidth - out.pauseMenu.width, 2), .y = 180 };
     out.winMenu.position = .{ .x = @divFloor(screenWidth - out.winMenu.width, 2), .y = 220 };
+
+    PuzzleGenerator.populateGrid(&out.grid);
 
     return out;
 }
@@ -160,7 +158,6 @@ pub fn update(game_ptr: *anyopaque) void {
 
 pub fn reset(game_ptr: *anyopaque) void {
     const self: *Game = @ptrCast(@alignCast(game_ptr));
-    self.grid = PuzzleGrid.init(test_puzzle);
     self.pauseState = null;
     self.elapsed = 0.0;
 }

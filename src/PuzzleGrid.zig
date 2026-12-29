@@ -17,7 +17,7 @@ pub const ValidityCheckResult = struct {
     num: u2 = 0,
 };
 
-values: [dim][dim]u8 = .{.{0} ** 9} ** 9,
+values: [9][9]u8 = .{.{0} ** 9} ** 9,
 fixed: [dim][dim]bool = .{.{false} ** 9} ** 9,
 current_pos: Position = .{ .row = 0, .col = 0 },
 complete: [9]u8 = .{0} ** 9,
@@ -157,6 +157,6 @@ pub fn removeMark(self: *PuzzleGrid, row: u8, col: u8, num: u8) void {
     self.marks[row][col] &= ~(@as(u9, 1) << @intCast(num - 1));
 }
 
-pub fn hasMark(self: *PuzzleGrid, row: u8, col: u8, num: u8) bool {
+pub fn hasMark(self: PuzzleGrid, row: u8, col: u8, num: u8) bool {
     return (self.marks[row][col] & (@as(u9, 1) << @intCast(num - 1))) != 0;
 }
